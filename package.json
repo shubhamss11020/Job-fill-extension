@@ -1,0 +1,22 @@
+{
+  "name": "workday-job-fill-monorepo",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "workspaces": [
+    "backend",
+    "extension"
+  ],
+  "scripts": {
+    "server": "npm --prefix backend start",
+    "server:dev": "npm --prefix backend dev",
+    "build:extension": "npm --prefix extension run build",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.50.1",
+    "dotenv": "^16.4.7",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
+  }
+}

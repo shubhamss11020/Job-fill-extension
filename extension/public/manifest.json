@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "Workday AI Job Autofill",
+  "version": "1.0.0",
+  "description": "AI-driven automated job application filler for Workday portals with resume parsing & semantic mapping.",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://*/*",
+    "http://localhost:3001/*"
+  ],
+  "action": {
+    "default_popup": "index.html",
+    "default_title": "Workday AI Application Assistant"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*/*myworkdayjobs.com/*",
+        "https://*.myworkdayjobs.com/*",
+        "https://*/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["assets/*", "content.js", "background.js"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}
