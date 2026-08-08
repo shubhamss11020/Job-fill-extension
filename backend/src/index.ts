@@ -11,8 +11,15 @@ const PORT = process.env.PORT || 3001;
 app.use(cors());
 app.use(express.json({ limit: '10mb' }));
 
-app.get('/health', (_req, res) => {
-  res.json({ status: 'ok', service: 'Workday AI Autofill Backend' });
+app.get(['/health', '/api/health'], (_req, res) => {
+  res.json({
+    status: 'ok',
+    service: 'Workday AI Autofill Backend',
+    timestamp: new Date().toISOString(),
+    uptime: `${Math.floor(process.uptime())}s`,
+    groqConfigured: !!process.env.GROQ_API_KEY,
+    geminiConfigured: !!process.env.GEMINI_API_KEY,
+  });
 });
 
 app.use('/api', aiRouter);
