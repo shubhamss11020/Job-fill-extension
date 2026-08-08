@@ -85,7 +85,7 @@ class WorkdayContentController {
     let filledCount = 0;
 
     for (const field of fields) {
-      let mapping = FieldMapper.mapField(field, resume);
+      let mapping = FieldMapper.mapField(field, resume, preferences);
 
       if (mapping.confidence < 0.75) {
         try {

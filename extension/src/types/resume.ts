@@ -71,8 +71,10 @@ export interface UserPreferences {
   expectedSalary?: string;
   relocation?: string;
   preferredLocation?: string;
+  country?: string;
   workAuthorization?: string;
   requiresSponsorship?: string;
+  howDidYouHear?: string;
 }
 
 export interface ApplicationLog {

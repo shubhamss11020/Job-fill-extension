@@ -28,24 +28,34 @@ export class WorkdayFiller {
     try {
       switch (field.type) {
         case 'date': {
-          const normDate = this.normalizeDateString(mapping.suggestedValue, 'date');
+          const normDate = this.normalizeDateString(mapping.suggestedValue, 'date', field.label);
           return await this.fillTextInput(el as HTMLInputElement | HTMLTextAreaElement, normDate);
         }
 
         case 'text':
         case 'textarea': {
           let val = mapping.suggestedValue;
-          if (field.label.toLowerCase().includes('date')) {
-            val = this.normalizeDateString(val, 'text');
+          if (field.label.toLowerCase().includes('date') || field.label.toLowerCase().includes('month') || field.label.toLowerCase().includes('year')) {
+            val = this.normalizeDateString(val, 'text', field.label);
           }
           return await this.fillTextInput(el as HTMLInputElement | HTMLTextAreaElement, val);
         }
 
-        case 'select':
-          return await this.fillStandardSelect(el as HTMLSelectElement, mapping.suggestedValue);
+        case 'select': {
+          let val = mapping.suggestedValue;
+          if (field.label.toLowerCase().includes('month')) {
+            val = this.normalizeDateString(val, 'text', field.label);
+          }
+          return await this.fillStandardSelect(el as HTMLSelectElement, val);
+        }
 
-        case 'search-select':
-          return await this.fillWorkdaySearchSelect(el, mapping.suggestedValue);
+        case 'search-select': {
+          let val = mapping.suggestedValue;
+          if (field.label.toLowerCase().includes('month')) {
+            val = this.normalizeDateString(val, 'text', field.label);
+          }
+          return await this.fillWorkdaySearchSelect(el, val);
+        }
 
         case 'radio':
           return await this.fillRadioButton(el, mapping.suggestedValue);
@@ -242,36 +252,52 @@ ${resumeData.education?.map((ed) => `${ed.degree} - ${ed.institution} (${ed.star
     }
   }
 
-  private static normalizeDateString(value: string, targetType: string): string {
+  private static normalizeDateString(value: string, targetType: string, fieldLabel: string = ''): string {
     if (!value) return '';
     const clean = value.trim();
+    const labelLower = fieldLabel.toLowerCase();
 
-    const months: Record<string, string> = {
-      jan: '01', january: '01',
-      feb: '02', february: '02',
-      mar: '03', march: '03',
-      apr: '04', april: '04',
-      may: '05',
-      jun: '06', june: '06',
-      jul: '07', july: '07',
-      aug: '08', august: '08',
-      sep: '09', september: '09',
-      oct: '10', october: '10',
-      nov: '11', november: '11',
-      dec: '12', december: '12',
+    const months: Record<string, { num: string; name: string }> = {
+      jan: { num: '01', name: 'January' }, january: { num: '01', name: 'January' },
+      feb: { num: '02', name: 'February' }, february: { num: '02', name: 'February' },
+      mar: { num: '03', name: 'March' }, march: { num: '03', name: 'March' },
+      apr: { num: '04', name: 'April' }, april: { num: '04', name: 'April' },
+      may: { num: '05', name: 'May' },
+      jun: { num: '06', name: 'June' }, june: { num: '06', name: 'June' },
+      jul: { num: '07', name: 'July' }, july: { num: '07', name: 'July' },
+      aug: { num: '08', name: 'August' }, august: { num: '08', name: 'August' },
+      sep: { num: '09', name: 'September' }, september: { num: '09', name: 'September' },
+      oct: { num: '10', name: 'October' }, october: { num: '10', name: 'October' },
+      nov: { num: '11', name: 'November' }, november: { num: '11', name: 'November' },
+      dec: { num: '12', name: 'December' }, december: { num: '12', name: 'December' },
     };
 
     // Match "may/2025", "May 2025", "july 2026", "July 2026", "05/2025", "2025-05"
     const match = clean.match(/^([a-zA-Z]{3,9}|\d{1,2})[\/\s\.-](\d{4})$/);
     if (match) {
-      const mStr = match[1].toLowerCase();
+      const mKey = match[1].toLowerCase();
       const yearStr = match[2];
-      const monthNum = months[mStr] || mStr.padStart(2, '0');
+      const monthObj = months[mKey];
+      const monthNum = monthObj ? monthObj.num : mKey.padStart(2, '0');
 
+      if (labelLower.includes('month') || labelLower.includes('mm')) {
+        return monthNum;
+      }
+      if (labelLower.includes('year') || labelLower.includes('yyyy')) {
+        return yearStr;
+      }
       if (targetType === 'date') {
         return `${monthNum}/01/${yearStr}`;
       }
       return `${monthNum}/${yearStr}`;
+    }
+
+    const singleM = months[clean.toLowerCase()];
+    if (singleM) {
+      if (labelLower.includes('month') || labelLower.includes('mm')) {
+        return singleM.num;
+      }
+      return singleM.name;
     }
 
     return value;

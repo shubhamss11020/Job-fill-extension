@@ -27,12 +27,14 @@ export const defaultSettings: AppSettings = {
 };
 
 export const defaultPreferences: UserPreferences = {
+  country: 'India',
   noticePeriod: 'Immediate / 2 Weeks',
   expectedSalary: 'Market Competitive',
   relocation: 'Yes',
-  preferredLocation: 'Remote / Flexible',
-  workAuthorization: 'Authorized to work',
+  preferredLocation: 'Hybrid / Remote',
+  workAuthorization: 'Authorized to work in India (Yes)',
   requiresSponsorship: 'No',
+  howDidYouHear: 'Career Site / Campus',
 };
 
 export const ExtensionStorage = {

@@ -1,17 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Sliders, Save, CheckCircle2 } from 'lucide-react';
-import { ExtensionStorage } from '../storage/storage';
+import { ExtensionStorage, defaultPreferences } from '../storage/storage';
 import { UserPreferences } from '../types/resume';
 
 export const PreferencesScreen: React.FC = () => {
-  const [prefs, setPrefs] = useState<UserPreferences>({
-    noticePeriod: 'Immediate / 2 Weeks',
-    expectedSalary: 'Market Competitive',
-    relocation: 'Yes',
-    preferredLocation: 'Remote / Flexible',
-    workAuthorization: 'Authorized to work',
-    requiresSponsorship: 'No',
-  });
+  const [prefs, setPrefs] = useState<UserPreferences>(defaultPreferences);
   const [saved, setSaved] = useState<boolean>(false);
 
   useEffect(() => {
@@ -40,7 +33,51 @@ export const PreferencesScreen: React.FC = () => {
         <p className="text-[11px] text-slate-400">Recurring candidate preferences auto-mapped into Workday screening questions.</p>
       </div>
 
-      <div className="space-y-3">
+      <div className="space-y-3 max-h-[380px] overflow-y-auto pr-1">
+        <div>
+          <label className="block text-[11px] font-semibold text-slate-300 mb-1">Target Country</label>
+          <input
+            type="text"
+            value={prefs.country || ''}
+            onChange={(e) => setPrefs({ ...prefs, country: e.target.value })}
+            className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
+            placeholder="e.g. India / United States"
+          />
+        </div>
+
+        <div>
+          <label className="block text-[11px] font-semibold text-slate-300 mb-1">Work Authorization</label>
+          <input
+            type="text"
+            value={prefs.workAuthorization || ''}
+            onChange={(e) => setPrefs({ ...prefs, workAuthorization: e.target.value })}
+            className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
+            placeholder="e.g. Authorized to work in India (Yes)"
+          />
+        </div>
+
+        <div>
+          <label className="block text-[11px] font-semibold text-slate-300 mb-1">How Did You Hear About Us? (Source)</label>
+          <input
+            type="text"
+            value={prefs.howDidYouHear || ''}
+            onChange={(e) => setPrefs({ ...prefs, howDidYouHear: e.target.value })}
+            className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
+            placeholder="e.g. Career Site / Campus / LinkedIn"
+          />
+        </div>
+
+        <div>
+          <label className="block text-[11px] font-semibold text-slate-300 mb-1">Requires Visa Sponsorship?</label>
+          <input
+            type="text"
+            value={prefs.requiresSponsorship || ''}
+            onChange={(e) => setPrefs({ ...prefs, requiresSponsorship: e.target.value })}
+            className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
+            placeholder="e.g. No"
+          />
+        </div>
+
         <div>
           <label className="block text-[11px] font-semibold text-slate-300 mb-1">Notice Period</label>
           <input
@@ -71,17 +108,6 @@ export const PreferencesScreen: React.FC = () => {
             onChange={(e) => setPrefs({ ...prefs, relocation: e.target.value })}
             className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
             placeholder="e.g. Yes / Flexible"
-          />
-        </div>
-
-        <div>
-          <label className="block text-[11px] font-semibold text-slate-300 mb-1">Work Authorization</label>
-          <input
-            type="text"
-            value={prefs.workAuthorization || ''}
-            onChange={(e) => setPrefs({ ...prefs, workAuthorization: e.target.value })}
-            className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
-            placeholder="e.g. Authorized to work in target country"
           />
         </div>
       </div>

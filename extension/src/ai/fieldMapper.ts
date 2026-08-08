@@ -1,5 +1,5 @@
 import { ExtractedField, FieldMappingResult } from '../types/field';
-import { ResumeData } from '../types/resume';
+import { ResumeData, UserPreferences } from '../types/resume';
 import { ExtensionStorage } from '../storage/storage';
 
 const DICTIONARY_MAP: Record<string, string> = {
@@ -62,8 +62,67 @@ const DICTIONARY_MAP: Record<string, string> = {
 };
 
 export class FieldMapper {
-  static mapField(field: ExtractedField, resume: ResumeData): FieldMappingResult {
+  static mapField(field: ExtractedField, resume: ResumeData, preferences?: UserPreferences): FieldMappingResult {
     const normalizedLabel = field.label.toLowerCase().replace(/[*:]/g, '').trim();
+
+    if (preferences) {
+      if (normalizedLabel.includes('country')) {
+        const val = preferences.country || resume.country || 'India';
+        const match = field.options ? field.options.find(o => o.toLowerCase().includes(val.toLowerCase())) : val;
+        return {
+          fieldId: field.id,
+          label: field.label,
+          suggestedValue: match || val,
+          confidence: 0.99,
+          mappingLayer: 'dictionary',
+          reason: 'User Preference Memory (Country)',
+        };
+      }
+      if (normalizedLabel.includes('authorized to work') || normalizedLabel.includes('work authorization') || normalizedLabel.includes('legally authorized')) {
+        const val = preferences.workAuthorization || 'Yes';
+        const match = field.options ? field.options.find(o => o.toLowerCase().includes('yes') || o.toLowerCase().includes('authorized')) : val;
+        return {
+          fieldId: field.id,
+          label: field.label,
+          suggestedValue: match || val,
+          confidence: 0.99,
+          mappingLayer: 'dictionary',
+          reason: 'User Preference Memory (Work Authorization)',
+        };
+      }
+      if (normalizedLabel.includes('how did you hear') || normalizedLabel.includes('source') || normalizedLabel.includes('where did you hear')) {
+        const val = preferences.howDidYouHear || 'Career Site / Campus';
+        const match = field.options ? field.options.find(o => o.toLowerCase().includes('career') || o.toLowerCase().includes('campus') || o.toLowerCase().includes('website')) : val;
+        return {
+          fieldId: field.id,
+          label: field.label,
+          suggestedValue: match || val,
+          confidence: 0.99,
+          mappingLayer: 'dictionary',
+          reason: 'User Preference Memory (Source)',
+        };
+      }
+      if (normalizedLabel.includes('notice period')) {
+        return {
+          fieldId: field.id,
+          label: field.label,
+          suggestedValue: preferences.noticePeriod || 'Immediate / 2 Weeks',
+          confidence: 0.99,
+          mappingLayer: 'dictionary',
+          reason: 'User Preference Memory (Notice Period)',
+        };
+      }
+      if (normalizedLabel.includes('salary') || normalizedLabel.includes('compensation')) {
+        return {
+          fieldId: field.id,
+          label: field.label,
+          suggestedValue: preferences.expectedSalary || 'Market Competitive',
+          confidence: 0.99,
+          mappingLayer: 'dictionary',
+          reason: 'User Preference Memory (Expected Salary)',
+        };
+      }
+    }
 
     for (const [key, path] of Object.entries(DICTIONARY_MAP)) {
       if (normalizedLabel === key || normalizedLabel.includes(key)) {
